@@ -16,7 +16,7 @@ export function ThemeToggle() {
         return (
             <button
                 aria-label="Toggle theme"
-                className="p-2.5 rounded-full border border-line hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors"
+                className="p-2 rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors"
             >
                 <div className="w-5 h-5" />
             </button>
@@ -27,7 +27,7 @@ export function ThemeToggle() {
         <button
             aria-label="Toggle theme"
             onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-            className="p-2.5 rounded-full border border-line hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors"
+            className="p-2 rounded-md hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors"
         >
             {resolvedTheme === 'dark' ? <MoonIcon /> : <SunIcon />}
         </button>

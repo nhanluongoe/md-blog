@@ -78,7 +78,7 @@ export default function RootLayout({
         href="/static/favicons/safari-pinned-tab.svg"
         color="#5bbad5"
       />
-      <body className="font-sans antialiased max-w-4xl mx-auto px-5 sm:px-10">
+      <body className="antialiased max-w-xl mx-4 sm:mx-auto">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -87,7 +87,7 @@ export default function RootLayout({
         >
           <div className="flex flex-col min-h-screen">
             <Navbar />
-            <main className="flex-auto min-w-0 mt-10 sm:mt-16 flex flex-col">
+            <main className="flex-auto min-w-0 mt-6 flex flex-col px-2 sm:px-0">
               {children}
             </main>
             <Footer />

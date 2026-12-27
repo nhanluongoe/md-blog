@@ -1,40 +1,44 @@
-'use client';
-
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { ThemeToggle } from './theme-toggle';
-import site from '../siteMetadata';
+
+const navItems = {
+  '/': {
+    name: 'home',
+  },
+  '/blog': {
+    name: 'blog',
+  },
+  '/projects': {
+    name: 'projects',
+  },
+};
 
 export function Navbar() {
-  const pathname = usePathname();
   return (
-    <header className="flex items-center justify-between border-b border-line py-5 sm:py-7">
-      <Link
-        href="/"
-        className="hidden sm:inline font-semibold tracking-tight text-lg"
-      >
-        {site.author}
-      </Link>
-      <nav
-        aria-label="Main"
-        className="flex w-full justify-between sm:w-auto items-center gap-4 sm:gap-8 text-sm font-medium"
-      >
-        {['Home', 'Blog', 'Projects'].map((name) => {
-          const href = name === 'Home' ? '/' : '/' + name.toLowerCase();
-          const active = pathname === href || pathname.startsWith(href + '/');
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? 'page' : undefined}
-              className="py-3 text-muted hover:text-accent aria-current:text-accent aria-current:underline underline-offset-8 decoration-2"
-            >
-              {name}
-            </Link>
-          );
-        })}
-        <ThemeToggle />
-      </nav>
-    </header>
+    <aside className="-ml-[8px] mb-16 tracking-tight">
+      <div className="lg:sticky lg:top-20 mt-8">
+        <nav
+          className="flex flex-row items-start relative px-0 pb-0 fade md:overflow-auto scroll-pr-6 md:relative"
+          id="nav"
+        >
+          <div className="flex flex-row space-x-0 pr-2">
+            {Object.entries(navItems).map(([path, { name }]) => {
+              return (
+                <Link
+                  key={path}
+                  href={path}
+                  className="hover:underline underline-offset-4 flex align-middle relative py-1 px-2 m-1"
+                >
+                  {name}
+                </Link>
+              );
+            })}
+          </div>
+          <div className="ml-auto">
+            <ThemeToggle />
+          </div>
+        </nav>
+      </div>
+    </aside>
   );
 }
