@@ -3,6 +3,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
 import type { Metadata } from 'next';
+import { Corgi } from '@/components/corgi/corgi';
 import Footer from '@/components/footer';
 import { Navbar } from '@/components/nav';
 import './global.css';
@@ -90,6 +91,7 @@ export default function RootLayout({
             <main className="flex-auto min-w-0 mt-6 flex flex-col px-2 md:px-0">
               {children}
             </main>
+            <Corgi />
             <Footer />
             <Analytics />
             <SpeedInsights />
