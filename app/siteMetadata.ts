@@ -5,7 +5,7 @@ const siteMetaData = {
   siteName: 'Nhan Luong',
   url: 'https://nhanluong.dev',
   about: `
-  Hey, I am Nhan Luong, a senior software engineer. I am interested in web development, and open source.
+  Hey, I am Nhan Luong, a software engineer. I am interested in software development, and open source.
 
   This blog is a digital corner on the internet where I write and share my thoughts, experiences or simply things that I've learned and found it interesting and useful about software engineering.
   `,
