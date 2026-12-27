@@ -1,0 +1,191 @@
+/* On narrow screens the track sits between the article and the footer. */
+.track {
+  --size: 90px;
+  position: relative;
+  height: 110px;
+  pointer-events: none;
+  margin: 0 auto 1rem;
+  width: min(100%, 22rem);
+}
+
+@media (min-width: 800px) {
+  .track {
+    --size: 100px;
+    position: fixed;
+    bottom: 1.25rem;
+    right: 5rem;
+    /* Leave the reading column and the scroll-to-top button clear. */
+    width: clamp(120px, calc(100vw - 43rem), 22rem);
+    margin: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .track {
+    width: clamp(120px, calc(50vw - 24rem), 22rem);
+  }
+}
+
+.pet {
+  position: absolute;
+  bottom: 0;
+  left: var(--position, 80%);
+  transform: translateX(calc(-1 * var(--position, 80%)));
+  width: var(--size);
+  aspect-ratio: 5 / 4;
+  pointer-events: auto;
+}
+
+.dog {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: 25%;
+  user-select: none;
+}
+
+.dog::before {
+  content: '';
+  position: absolute;
+  bottom: -2%;
+  left: 14%;
+  width: 72%;
+  height: 9%;
+  border-radius: 50%;
+  background: #733d201c;
+}
+
+.sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url('/static/images/corgi.webp') no-repeat;
+  background-size: 400% 400%;
+  background-position: 0 calc(200% / 3);
+  transform-origin: bottom center;
+}
+
+.pet:is([data-action='walk'], [data-action='run']) .sprite {
+  background-position: 0 0;
+  animation: stride 600ms steps(4, jump-none) infinite;
+}
+
+.pet[data-action='run'] .sprite {
+  background-position-y: calc(100% / 3);
+  animation-duration: 360ms;
+}
+
+.pet[data-direction='left']:is([data-action='walk'], [data-action='run'])
+  .sprite {
+  transform: scaleX(-1);
+}
+
+.pet[data-action='tilt'] .sprite {
+  background-position-x: calc(100% / 3);
+}
+
+.pet[data-action='bark'] .sprite {
+  background-position-x: calc(200% / 3);
+}
+
+.pet:is([data-action='happy'], [data-action='hop']) .sprite {
+  background-position-x: 100%;
+}
+
+.pet[data-action='lie'] .sprite {
+  background-position: 0 100%;
+}
+
+.pet[data-action='sleep'] .sprite {
+  background-position: calc(100% / 3) 100%;
+}
+
+.pet[data-action='yawn'] .sprite {
+  background-position: calc(200% / 3) 100%;
+}
+
+.pet[data-action='bow'] .sprite {
+  background-position: 100% 100%;
+}
+
+.bark,
+.heart,
+.sleep {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  font:
+    600 13px/1.4 var(--font-geist-sans),
+    sans-serif;
+}
+
+.bark {
+  padding: 2px 9px;
+  color: #713815;
+  background: #fff5e4;
+  border: 1px solid #edcfaa;
+  border-radius: 12px 12px 12px 3px;
+  margin-left: 15%;
+}
+
+.heart {
+  color: #ef526f;
+  font-size: 20px;
+}
+
+.sleep {
+  font-size: 12px;
+  bottom: 69%;
+  left: 29%;
+  color: #8191ae;
+  transform: rotate(-16deg);
+}
+
+@keyframes stride {
+  to {
+    background-position-x: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pet[data-action='hop'] .sprite {
+    animation: hop 550ms ease-in-out 2;
+  }
+  .pet[data-action='sleep'] .sprite {
+    animation: breathe 4s ease-in-out infinite;
+  }
+  .heart {
+    animation: float 1.9s ease-out forwards;
+  }
+  .bark {
+    animation: hop 350ms ease-out;
+  }
+}
+
+@keyframes hop {
+  45% {
+    transform: translateY(-10%);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scaleY(1.035);
+  }
+}
+
+@keyframes float {
+  to {
+    transform: translate(-50%, -65%);
+    opacity: 0;
+  }
+}
+
+@media print {
+  .track {
+    display: none;
+  }
+}
