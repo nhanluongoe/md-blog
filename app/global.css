@@ -26,8 +26,9 @@
   color-scheme: dark;
 }
 
-html {
-  min-width: 360px;
+article.prose {
+  line-height: 1.75;
+  overflow-wrap: anywhere;
 }
 
 .prose .anchor {
@@ -138,7 +139,7 @@ input[type='email'] {
 
 table {
   display: block;
-  max-width: fit-content;
+  max-width: 100%;
   overflow-x: auto;
   white-space: nowrap;
 }
