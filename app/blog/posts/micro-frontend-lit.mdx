@@ -1,0 +1,166 @@
+---
+title: 'Micro-frontend with Lit'
+publishedAt: '2026-12-27'
+tags: ['micro-frontend', 'web components']
+draft: true
+summary: 'How I passed data from a product details page built with React to a shopping cart built with Vue.'
+---
+
+## Why micro-frontends?
+
+Suppose you are working on an e-commerce website. Your team takes care of the product pages and another team takes care of the checkout page.
+
+You can easily split them into different modules in the same application. However, whenever you want to release a small change on the product details page, you still have to build and deploy the whole application.
+
+What if each team could build and deploy their part of the website independently? This is one of the reasons you might want to use micro-frontends.
+
+## Types of micro-frontend architecture
+
+Depending on when you put these parts together, there are a few ways to do it:
+
+- **At build time**: Each team publishes their components as an npm package. You install these packages and build your application. To use a newer version of a package, you have to rebuild the application.
+- **On the server**: The server puts together HTML from different applications before sending it to the browser.
+- **In the browser**: A host application (usually called a shell) loads and renders the micro-frontends at runtime.
+
+## Which one did I choose?
+
+I went with the last one for [this small project](https://github.com/nhanluongoe/micro-frontend-lit).
+
+I built the product list, product details and profile pages with React, the shopping cart with Vue and the checkout page with Angular. I used Lit to wrap the React and Angular components in custom elements.
+
+So what did I use to build the shell? Just TypeScript.
+
+## Architecture
+
+Here's how the shell and the 5 micro-apps fit together.
+
+<MicroFrontendArchitecture />
+
+**A small note:** I didn't need Lit for the shopping cart. Vue has a built-in function called `defineCustomElement` that takes a Vue component and returns a custom element constructor. All I had to do was register it with the browser.
+
+```ts
+const ShoppingCartElement = defineCustomElement(ShoppingCart)
+customElements.define('shopping-cart', ShoppingCartElement)
+```
+
+## The core idea
+
+If you've used React, passing a product ID to a component is pretty straightforward. But how do you pass it from a plain TypeScript application to a React component?
+
+This is where the custom element comes in. The shell sets JavaScript properties on `<product-details>` just like you would set the `value` of an input.
+
+```ts
+const element = document.createElement('product-details')
+element.shellContext = shellContext
+element.appData = { productId: 'headphones-001' }
+```
+
+Inside the custom element, Lit picks up these properties and passes them to the React application as props. For example, `this.appData.productId` becomes the `productId` prop of `ProductDetailsApp`.
+
+Let's see how this works when you open the product details page and click on **Add to cart**.
+
+<MicroFrontendSequence />
+
+## What is a shell and what does it do?
+
+The shell is the application that hosts the micro-apps. It takes care of routing and keeps track of the data shared across pages.
+
+For example, you can see the number of items in the cart even when you're on the product details page. That's because the shell renders the header. When you go to the cart, the shell replaces `<product-details>` with `<shopping-cart>`. The header stays where it is.
+
+### How a micro-app gets on the page
+
+So how does the shell know which element to render? For each route, I configured a URL pointing to a JSON file called a manifest.
+
+Let's say you go to `/products/headphones-001`. The shell fetches the manifest of the product details page. Here is a part of it:
+
+```json
+{
+  "element": "product-details",
+  "entry": "./main.js",
+  "requests": ["micro-app-navigation-requested", "cart-item-add-requested"]
+}
+```
+
+Here's what happens the first time you visit this page.
+
+<MicroFrontendSequence sequence="loading" />
+
+There are two things going on here. The micro-app registers `<product-details>` when the browser runs `main.js`. The loader can now call `document.createElement('product-details')` and hand the element back to the shell.
+
+Why does the shell set the properties before adding the element to the page? This way, by the time React renders for the first time, it already knows which product to show.
+
+If you go back to the product list and pick another product, the shell reuses the same element. It just gives it a new product ID before putting it back on the page.
+
+## What is a micro-app and what does it do?
+
+A micro-app is a small application that takes care of a specific feature. In this project, you can build and deploy each of them independently.
+
+Let's take the shopping cart as an example. The shell tells it which products you've added and how many of each. The Vue component looks up their names and prices, displays the items and calculates the subtotal.
+
+Now suppose you want to show a thumbnail next to each product in the cart. You can make that change in the shopping cart alone. The shell still passes the same product IDs and quantities to `<shopping-cart>`.
+
+## State
+
+When you click on the **Add to cart** button, two things happen. The number of items in the cart increases and a message shows up telling you that the product has been added to the cart.
+
+Where would you store these two pieces of state?
+
+If you leave the product details page, you probably don't care about the message anymore. So I use `useState` to keep it in the React component.
+
+How about the items in the cart? You still need them when you go to the cart and then proceed to checkout. So I keep them in the shell along with the sign-in state. In this example, the cart is stored in memory, so refreshing the page will empty it.
+
+## Actions
+
+If you've worked with Redux, you might be familiar with dispatching an action to update the state. Here I use a DOM event to do something similar.
+
+```ts
+private requestCartItemAdd(productId: string): boolean {
+  return this.dispatchEvent(
+    createCartItemAddRequestEvent({ productId, quantity: 1 }),
+  )
+}
+```
+
+You might have noticed the word `request` in the method name. Let's say you've already added the maximum quantity allowed for a product. What happens if you click on **Add to cart** one more time?
+
+The shell rejects the request by calling `event.preventDefault()`. Since the event is cancelable, `dispatchEvent()` returns `false`. The React component uses this return value to decide which message to show.
+
+## Routing and navigation
+
+Let's say you're on `/products` and click on **Wireless Headphones**. How do you go from one React application to another? Do you need React Router for this?
+
+In this project, I let the shell handle routing. The product list just asks the shell to navigate to a URL.
+
+```ts
+private requestNavigation(productId: string) {
+  this.dispatchEvent(
+    createMicroAppNavigationRequestEvent(
+      `/products/${encodeURIComponent(productId)}`,
+    ),
+  )
+}
+```
+
+The shell calls `history.pushState()` to change the URL to `/products/headphones-001` without reloading the page. It then matches the URL against `/products/:productId` and passes `headphones-001` to the product details micro-app via `appData.productId`.
+
+Now what happens if you click on the browser's **Back** button? The browser changes the URL back to `/products` and fires a `popstate` event. The shell listens to this event and renders the product list again.
+
+## How do they communicate with each other?
+
+### Shell and component
+
+If you are using React, you can pass data and callbacks to a child component via props. In this project, the shell passes data to a custom element via properties and listens to events dispatched by that element.
+
+One thing I like about using properties here is that I can pass an object like `appData` directly to the element without having to convert it to a JSON string first.
+
+### Component and component
+
+So how does the product details page tell the shopping cart that you've just added a pair of headphones?
+
+It doesn't. At the time you click on the button, the shopping cart component isn't even mounted.
+
+The shell handles the request and updates its cart. Later on, when you go to `/cart`, the shell passes a snapshot of the cart to the Vue component via `appData.cart`.
+
+Now try clicking on the **+** button in the cart. This time the Vue component requests a change in quantity. The shell updates the cart and passes a new snapshot back to the same component.
+
+What I like about this approach is that if I decide to rewrite the shopping cart in React tomorrow, I don't have to make any changes to the product details page. It has no idea what I used to build the shopping cart in the first place.
