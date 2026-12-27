@@ -3,6 +3,7 @@ import { CustomMDX } from '@/components/mdx';
 import { baseUrl } from 'app/sitemap';
 import { notFound } from 'next/navigation';
 import { BackHomeButton } from '@/components/back-home-button';
+import { Comments } from '@/components/comments';
 
 export async function generateStaticParams() {
   let posts = getBlogPosts();
@@ -97,6 +98,7 @@ export default async function Blog(props) {
       <article className="prose">
         <CustomMDX source={post.content} />
       </article>
+      <Comments key={post.slug} />
     </section>
   );
 }
