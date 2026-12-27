@@ -22,9 +22,9 @@ const footerItems: FooterItem[] = [
 
 export default function Footer() {
   return (
-    <footer className="mb-8">
-      <div className="my-2 flex flex-col items-center">
-        <div className="mb-3 flex space-x-4">
+    <footer className="mt-16 border-t border-line py-8">
+      <div className="flex flex-row-reverse items-center justify-between">
+        <div className="flex space-x-4">
           {footerItems.map((item) => (
             <SocialIcon
               key={item.name}
@@ -34,7 +34,7 @@ export default function Footer() {
             />
           ))}
         </div>
-        <div className="mb-2 flex space-x-2 text-sm text-gray-900 dark:text-gray-100">
+        <div className="flex space-x-2 text-sm text-muted">
           <div>{siteMetaData.author}</div>
           <div>{` • `}</div>
           <div>{`© ${new Date().getFullYear()}`}</div>

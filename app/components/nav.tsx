@@ -1,44 +1,51 @@
-import Link from 'next/link';
-import { ThemeToggle } from './theme-toggle';
+'use client';
 
-const navItems = {
-  '/': {
-    name: 'home',
-  },
-  '/blog': {
-    name: 'blog',
-  },
-  '/projects': {
-    name: 'projects',
-  },
-};
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ThemeToggle } from './theme-toggle';
+import site from '../siteMetadata';
 
 export function Navbar() {
+  const pathname = usePathname();
   return (
-    <aside className="-ml-[8px] mb-16 tracking-tight">
-      <div className="lg:sticky lg:top-20 mt-8">
-        <nav
-          className="flex flex-row items-start relative px-0 pb-0 fade md:overflow-auto scroll-pr-6 md:relative"
-          id="nav"
+    <header className="flex items-center justify-between border-b border-line py-5 sm:py-7">
+      <Link
+        href="/"
+        aria-label={site.author}
+        className="flex items-center gap-2 font-semibold tracking-tight text-lg"
+      >
+        <svg
+          aria-hidden="true"
+          width="34"
+          height="34"
+          viewBox="0 0 34 34"
+          fill="currentColor"
+          className="text-accent"
         >
-          <div className="flex flex-row space-x-0 pr-10">
-            {Object.entries(navItems).map(([path, { name }]) => {
-              return (
-                <Link
-                  key={path}
-                  href={path}
-                  className="transition-all hover:text-neutral-800 dark:hover:text-neutral-200 flex align-middle relative py-1 px-2 m-1"
-                >
-                  {name}
-                </Link>
-              );
-            })}
-          </div>
-          <div className="ml-auto">
-            <ThemeToggle />
-          </div>
-        </nav>
-      </div>
-    </aside>
+          <path d="M1 27 13 6l5 9-7 12zM14 27l9-16 10 16z" />
+        </svg>
+        <span className="hidden sm:inline">{site.author}</span>
+      </Link>
+      <nav
+        aria-label="Main"
+        className="flex items-center gap-4 sm:gap-8 text-sm font-medium"
+      >
+        {['Home', 'Blog', 'Projects'].map((name) => {
+          const href = name === 'Home' ? '/' : '/' + name.toLowerCase();
+          const active = pathname === href || pathname.startsWith(href + '/');
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? 'page' : undefined}
+              className="py-3 text-muted hover:text-accent aria-current:text-accent aria-current:underline underline-offset-8 decoration-2"
+            >
+              {name}
+            </Link>
+          );
+        })}
+        <ThemeToggle />
+      </nav>
+    </header>
   );
 }

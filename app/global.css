@@ -26,8 +26,38 @@
   color-scheme: dark;
 }
 
+@theme inline {
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
 html {
-  min-width: 360px;
+  --accent: #bd4520;
+  --muted: #595954;
+  --line: #e4e2db;
+  background: #fcfbf7;
+  color: #222321;
+}
+
+html.dark {
+  --accent: #ff956b;
+  --muted: #bcbcb6;
+  --line: #383834;
+  background: #191a19;
+  color: #faf9f6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+article.prose {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
 }
 
 .prose .anchor {
@@ -138,7 +168,7 @@ input[type='email'] {
 
 table {
   display: block;
-  max-width: fit-content;
+  max-width: 100%;
   overflow-x: auto;
   white-space: nowrap;
 }
