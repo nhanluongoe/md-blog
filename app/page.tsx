@@ -1,21 +1,17 @@
 import Link from 'next/link';
 import { BlogPosts } from '@/components/posts';
-import { Landscape } from '@/components/landscape';
 
 export default function Page() {
   return (
     <>
-      <section className="grid items-center gap-4 sm:grid-cols-[1.3fr_1fr]">
-        <div>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight">
-            Hey, I’m Nhan<span className="text-accent">.</span>
-          </h1>
-          <p className="mt-5 max-w-md text-lg leading-8 text-muted">
-            I’m a senior software engineer interested in web development and
-            open source. I write about what I learn along the way.
-          </p>
-        </div>
-        <Landscape />
+      <section>
+        <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight">
+          Hey, I’m Nhan<span className="text-accent">.</span>
+        </h1>
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
+          I’m a senior software engineer interested in web development and open
+          source. I write about what I learn along the way.
+        </p>
       </section>
       <section className="mt-10 sm:mt-16">
         <div className="mb-4 flex items-center justify-between">

@@ -11,24 +11,13 @@ export function Navbar() {
     <header className="flex items-center justify-between border-b border-line py-5 sm:py-7">
       <Link
         href="/"
-        aria-label={site.author}
-        className="flex items-center gap-2 font-semibold tracking-tight text-lg"
+        className="hidden sm:inline font-semibold tracking-tight text-lg"
       >
-        <svg
-          aria-hidden="true"
-          width="34"
-          height="34"
-          viewBox="0 0 34 34"
-          fill="currentColor"
-          className="text-accent"
-        >
-          <path d="M1 27 13 6l5 9-7 12zM14 27l9-16 10 16z" />
-        </svg>
-        <span className="hidden sm:inline">{site.author}</span>
+        {site.author}
       </Link>
       <nav
         aria-label="Main"
-        className="flex items-center gap-4 sm:gap-8 text-sm font-medium"
+        className="flex w-full justify-between sm:w-auto items-center gap-4 sm:gap-8 text-sm font-medium"
       >
         {['Home', 'Blog', 'Projects'].map((name) => {
           const href = name === 'Home' ? '/' : '/' + name.toLowerCase();
